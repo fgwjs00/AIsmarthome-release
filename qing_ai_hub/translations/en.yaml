@@ -50,5 +50,8 @@ configuration:
         name: Cloud Service URL
       gateway_label:
         name: Gateway Display Label
+  license_key:
+    name: License Activation Key (Optional)
+    description: Only required in enforced commercial licensing builds; leave blank for standard builds.
   log_level:
     name: Log Level

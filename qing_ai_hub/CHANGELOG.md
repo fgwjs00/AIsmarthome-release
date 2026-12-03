@@ -1,5 +1,20 @@
 # 更新日志
 
+## 0.3.19 (2026-12-03)
+- **新增「米家中枢网关 · 自动化极客版」加密直连 & 小爱音箱双向互通工作台 (`mijia_geek_client.py` / `xiaoai_bridge.py` / `xiaoai_tools.py` / `app.js`)**：
+  - 支持通过 6 位登录码与小米中枢网关建立本地 EC-JPAKE + AES-128-GCM 加密会话（支持可变长 mbedTLS MPI 标量与内置 `cryptography` 硬件加速轮子），直连管理极客版图形自动化、变量、在线设备 MIoT Spec 及网关运行日志排错
+  - 支持一键绑定「小爱语音虚拟事件 → 触发 HA 场景」与「HA 场景/自动化 → 小爱 TTS 主动播报」（确定性自动化 ID 防重复堆积，默认兼容 `xiaomi_home` JSON 数组格式）
+- **云端远程访问与安全架构全面加固 (`main.py` / `connector.py` / `server.py` / `config.py` / `diagnostics.py`)**：
+  - 修复 HAOS Supervisor 环境下仅监听 `172.30.32.1` 导致云端隧道点击「进入 SA」与家庭中继连接 `127.0.0.1` 拒绝的阻断问题（改为双监听 `172.30.32.1 + 127.0.0.1` 并动态读取端口）
+  - 彻底移除 `sessions_cache.json` 向 HA `.storage` 明文镜像，改为本地密钥加密落盘且 `ops` 运维会话仅驻留内存（2h TTL）；修复解绑/吊销未清理 `bound_account.json`、云端源校验、WS 代理 `ClientWSTimeout`、HTTP 代理流背压与 30s 空闲回收
+  - 为 `index.html` 增加 `Cache-Control: no-store` 响应头 + 前端版本漂移自动刷新与状态同步，根治升级后浏览器旧缓存界面错位；在云端弹窗补充 HA 侧边栏 `伴侣 (:8124)` 局域网 HTTP 混合内容说明
+  - 补全 `/api/v1/ai-scenes/{id}/trigger` Fail-Closed L3 门禁与 `xiaomi_home` `*_execute_text_directive` 语音指令 L3 防绕过拦截；修复 NOAA 日出日落小时角符号反置（`location.py`）与诊断包脱敏范围
+- **全栈稳定性与生态桥接深度修复 (`gate.py` / `scene_tools.py` / `zigbee.py` / `z2m_converter.py` / `onboarding_tools.py` / `huawei_bridge.py` / `ecosystem_bridge.py` / `launcher`)**：
+  - 修复 `update_scene` 对串行/小爱播报场景的增量合并与 `test_scene` 播报保留；`SafetyGate` 穿透核验 `script.ai_scene_*` 实际动作不再误判普通多灯场景为 L3
+  - 补全涂鸦官方集成 `QrCodeSelector` 扫码渲染、ZHA 在线网络协调器防 ASH RST、Z2M 启停等待桥接实体真实在线、Z2M 2.11+ `enable_external_js` SemVer 版本门控、ZHC v25+ TS0601 模板与 JS 导入白名单校验
+  - 华为原生网桥新增子进程 `wait()` 回收 + 退避保活重启、先下载再停机热更新、软链接校验及精准墙壁灯控判定（防小艺关灯误关家电）；Matter Hub 修正官方商店 URL、补全 `local_api_password` BasicAuth 并消除 2.0.60 冗余重启
+  - 前端修复入网兜底轮询工具名 `get_pairing_status`、HTTP 剪贴板降级、`.btn-xs` 与亮色主题对比度、弹窗异步竞态及 L3 `confirm_token` 闭环；加固 `libqing_netshim.so`、Rust 启动器与离线导出包运行时依赖
+
 ## 0.3.18 (2026-11-28)
 - **彻底解决更新 / 重启 / 重装加载项后需重新登录配置云端远程访问的问题 (`connector.py` / `config.py` / `app.js`)**：
   - **云端浏览器登录态持久化 (`sessions_cache.json`, `0600`)**：原本云端账号会话 (`qing_cloud_sid`) 仅保存在容器内存中，每次更新加载项重启容器都会清空登录态导致「一键进入远程 HA」消失并重新弹出登录表单；现已加密落盘并延长有效期至 30 天，更新/重启后保持无感已登录状态

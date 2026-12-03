@@ -50,5 +50,8 @@ configuration:
         name: 云端服务地址
       gateway_label:
         name: 主机显示名称
+  license_key:
+    name: 商业授权激活码（可选）
+    description: 仅在严格商业授权模式下需要填入离线激活码；默认宽松版留空即可。
   log_level:
     name: 日志级别
