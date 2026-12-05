@@ -1,5 +1,18 @@
 # 更新日志
 
+## 0.3.22 (2026-12-05)
+- **AI 引擎架构深度升级：技能域按需加载 + 本地极速快轨 + 不可信数据围栏 (`orchestrator.py` / `tools/base.py` / `context/engine.py` / `config.py` / `server.py`)**：
+  - **环境感知工具剪枝与技能包按需解锁 (`TOOL_SKILL_PACKS` / `load_tool_pack`)**：默认仅加载高频核心工具，结合家中实际接入生态按需动态加载专业技能包，工具 Schema Token 开销降幅 ≥ 60% 且保持 KV-Cache 前缀稳定，大幅降低大模型响应延迟与调用成本
+  - **⚡ 可选本地 L0 极速单控快轨（`<30ms · 0 Token`，`local_fast_control`）**：设置页支持一键开启，简单开关、调亮度/色温、空调调温、窗帘开合度、激活场景与恢复试光在本地毫秒级直达执行，复杂联动与排错自动交由大模型；多候选设备歧义时返回结构化一键点选消歧卡
+  - **CaMeL 不可信设备数据围栏与参数边界温柔夹紧 (`adjusted_notes`)**：对来自外部设备名称/属性的不可信字符串执行围栏转义防提示词注入逃逸；超出设备范围的亮度/色温/温度参数自动温柔夹紧并回传调整提示
+- **神经符号自动化冲突验证器 & 6 项确定性秒诊体检 (`safety/verifier.py` / `safety/gate.py` / `automation_tools.py` / `device_tools.py`)**：
+  - **新增 `RuleGraphVerifier` 四类静态冲突校验**：草稿落盘前与自动化诊断时毫秒级检测「同触发相反动作（含数值区间相交判定）」「自激与跨规则触发-动作死循环（自动豁免带防回打保护的虚拟双控）」「同一物理面板按键手势争用」与「物理常识安全冲突（如烟雾/燃气告警关窗锁门、开窗强制制冷制热）」
+  - **自动化 6 项确定性体检与一键修复建议 (`diagnose_automation`)**：结合 HA Trace 与规则图静态体检，一键输出可执行修复方案
+  - **傻瓜防闯祸安全护栏**：对路由器/光猫/冰箱/鱼缸/总闸等关键负载的关闭操作自动升至 L2 确认保护，并增加批量开关半径保护与时光机一键回滚
+- **前端模块化交付体验与 SQLite 并发加固 (`static/modules/commissioning_ui.js` / `minify_static.py` / `store/db.py` / `index.html` / `app.js` / `styles.css`)**：
+  - **开箱 5 步交付绿灯体检条**：聊天顶部动态展示「接入设备 → 房间分区 → 城市日落校准 → 调试场景/联动 → 云端绑定交付」5 步进度，点一项直达处理，全部绿灯后自动收起；新增自动化 6 项秒诊一键修复卡与歧义点选消歧卡，构建脚本同步支持 `static/modules/*.js` 压缩与哈希防缓存
+  - **SQLite 单线程异步写队列**：串行化落盘并保障读后写一致性，彻底消除高并发场景下的数据库锁冲突；新增 `test_architecture_upgrades.py` 与 HomeBench-CN 轻量边界评测套件（总计 101 项测试全通过）
+
 ## 0.3.21 (2026-12-04)
 - **欧瑞博级高阶开关面板自动化引擎（可视化工作台 + AI 对话全栈落地，`panel_macros.py` / `gate.py` / `automation_tools.py` / `app.js`）**：
   - **全形态开关面板触发器 (`panel_button`)**：统一支持普通墙壁智能开关/灯控面板（`switch.*`/`light.*` 任意翻转 `on ↔ off`）、现代无线开关/转无线面板（`event.*` 按 `trigger.id` 隔离匹配单击/双击/长按）、Zigbee2MQTT 动作传感器（`sensor.*_action`）及按钮实体（`button.*`），全系自动免疫 HA 重启与掉线重连 `unavailable/unknown` 误触发
