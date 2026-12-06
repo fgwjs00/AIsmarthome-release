@@ -1,5 +1,15 @@
 # 更新日志
 
+## 0.3.24 (2026-12-06)
+- **分层智能设备编组引擎升级 (`zigbee.py` / `gate.py` / `device_tools.py` / `base.py` / `orchestrator.py`)**：
+  - **Zigbee2MQTT 原生硬件组播组 (`upsert_z2m_group` / `remove_z2m_group` / `list_z2m_groups`)**：`create_device_group` 新增 `mode` 参数（`auto` / `z2m` / `ha`，默认 `auto`）；当全员为 Z2M 设备且桥接在线时自动优先创建 Z2M 原生 Zigbee 群组（单帧硬件组播、毫秒级齐亮），支持直连 MQTT 按 `transaction` 等待 `bridge/response/*` 回执（鉴权拒绝自动回退 HA `mqtt.publish`，已发出但超时无回执明确返回失败以便 `auto` 无感降级）
+  - **Z2M 成员精确增量 diff 与安全防护**：兼容 `bridge/groups` 与 `configuration.yaml`（含 `!include` 同目录符号链接越界防护、`devices:` 友好名反查 IEEE、未加引号的 64 位十六进制 IEEE 被 PyYAML 解析为整数的自动还原、`l1 ↔ 1` 端点归一化）；新建组若部分成员加入失败自动 `group/remove(force=true)` 回滚残缺组并降级为 HA 分组；更新时移除旧成员失败透出 `status=partial` 与 `failed` 明细；校验多路 Z2M 实体 `device_ref` 唯一性防止端点折叠
+  - **Z2M 原生分组安全解散 (`delete_device_group`)**：新增可选 `force` 参数，兼容 Z2M `homeassistant.ts` 原生 `<id>_(light|switch|cover|fan)_<base_topic>` / `group_<id>_*` / `model=Group` 实体签名；支持按用户仅在 HA 侧修改的名称 (`name_by_user`) 匹配并反查 Z2M 权威原名发送删除指令；严格拦截任何含 16 位 IEEE 地址的物理 Zigbee 设备
+  - **米家原生灯组自动识别与 BLE Mesh 引导**：对 `xiaomi_home` / `xiaomi_miot` / `xiaomi_miio` 灯组自动扫描同房间/同名已同步原生灯组，区分 `physical_or_mesh` 物理灯组与易出现状态滞后的 `virtual` 虚拟灯组并过滤编号单灯；无物理灯组时附带 2 步 BLE Mesh 物理灯组创建指引
+  - **Matter 桥接/直连分级提示 (`classify_matter_entity`)**：依据 `via_device_id` 与父网桥信息区分 `bridged`（按 Aqara M3 高级桥接、欧瑞博智家、涂鸦、飞利浦 Hue 给出针对性建议）与 `native` 直连（保留 80ms 串行防 `code 204` 并说明 `matter.js` + Matter 1.6.1 Groupcast 双端条件）
+  - **软件灯组 `0.4s` 自动缓亮过渡 (`should_inject_group_transition`)**：严格校验 `LightEntityFeature.TRANSITION` (bit `32`)，仅对软件灯组（排除 `platform=mqtt` 硬件组播实体与单灯）在未显式指定 `transition` / `flash` / `effect` 时自动附加 `0.4s` 过渡，同步覆盖实时 `call_service`（含 Matter 串行按成员精准注入）、场景串行脚本编译（尊重 `off + transition: 0`）与自动化 Matter 灯组展开
+  - **意图路由补齐与专项回归测试 (`test_smart_device_groups.py`)**：补全「绑定为一组 / 绑成一组 / 合并为一组 / 群组 / 物理灯组 / 风扇组」首轮自动加载 `device_admin` 技能包；新增 8 组专项单元测试与审查回归用例（全量 **112/112** 项测试通过）
+
 ## 0.3.23 (2026-12-06)
 - **华为原生网桥虚拟场景单击触发与改名/换房同步修复 (`huawei_bridge_worker.py` / `huawei_bridge.py`)**：
   - **修复华为虚拟场景按钮需按两次才触发的问题**：`turn_on` / `toggle` 激活 `scene.*` 或 `script.ai_scene_*` 后先上报 `on`，在 `0.8s` 自动复位 `off` 并于 `3.0s` 二次确认推送 `off`；当华为 App 卡片缓存停留在 `ON` 导致首按发出单独 `turn_off` 时，经 `0.25s` 合并窗口与全实体 `0.6s` 批量全关防误触校验（拦截小艺「关闭所有设备/开关」误触发）及 `1.5s` 防抖后直接首按触发场景并回推确认 `off`
