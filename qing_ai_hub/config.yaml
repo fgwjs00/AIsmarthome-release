@@ -1,5 +1,5 @@
 name: "轻主机 AI 助手"
-version: "0.3.26"
+version: "0.3.27"
 slug: "qing_ai_hub"
 description: "全品牌智能家居 AI 场景与自动化创建调试、Zigbee 全协调器兼容与设备快速接入管理助手（默认通义千问）"
 # 预构建商业二进制多架构镜像（阿里云杭州 ACR 国内高速直拉，自动适配 aarch64 与 amd64）
@@ -35,6 +35,7 @@ options:
     max_tokens: 8192
     top_p: 0.7
     temperature: 0.2
+    thinking_mode: "auto"
     concise_reply: false
     history_turns: 3
   zigbee:
@@ -57,6 +58,7 @@ schema:
     max_tokens: "int(256,32000)"
     top_p: "float(0,1)"
     temperature: "float(0,2)"
+    thinking_mode: "list(auto|off|low|medium|high)?"
     concise_reply: bool
     history_turns: "int(0,20)"
   zigbee:

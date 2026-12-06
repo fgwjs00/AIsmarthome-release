@@ -1,5 +1,17 @@
 # 更新日志
 
+## 0.3.27 (2026-12-07)
+- **新一代深度思考模型全链路兼容（`orchestrator.py` / `config.py` / `server.py` / `app.js` / `index.html`）**：
+  - **多轮工具调用 `reasoning_content` / `reasoning_details` 完整透传**：流式 SSE 与非流式降级响应均自动提取思考文本与加密/结构化 `reasoning_details` 签名块，在同轮连续 Function Calling 中原样写回 `assistant(tool_calls)` 消息（彻底解决 `qwen4-max` `preserve_thinking` 断链与 `deepseek-flash` HTTP 400 `reasoning_content must be passed back` 报错），并按字符预算持久化回放至历史工具步骤
+  - **新增深度思考强度与控费开关 (`llm.thinking_mode`: `auto` / `low` / `medium` / `high` / `off`)**：默认 `auto` 不注入厂商扩展字段（零侵入兼容任意 OpenAI 接口与 Ollama）；显式选择后按厂商自动映射（百炼 `enable_thinking` + `reasoning_effort`、DeepSeek/豆包 `thinking.type` + `reasoning_effort`、Kimi `thinking.type`、通用 OpenAI `reasoning_effort`），内置首帧前 HTTP 400/422 自动降级重试（不支持 `reasoning_effort` / `enable_thinking` 时自动剥离重试，跨模型切换历史消息缺/拒 `reasoning_content` 时自动补空或剥离）
+  - **流式思考进度保活与超时优化**：深度思考期间节流推送 `{"type": "thinking", "chars": N}` SSE 事件，防止 HA Ingress / 云端隧道长时间静默断开，前端实时展示「深度思考中（已推理约 N 字）...」；开启思考时网络读超时自动放宽至 `110s`（总超时 `240s`）
+  - **反迎合/防幻觉核心提示词加强**：明确要求用户记忆与工具返回不一致时必须以工具输出为准、未核实 Trace 时间戳不得归咎自动化、严禁将 `[过桥中转]` 回路放入场景或试光
+- **四大厂商最新官方模型预设更新 (`config.py`)**：
+  - **通义千问（百炼）**：新增 **`qwen4-max`**、**`qwen3.7-plus`**、**`qwen3.8-flash`**、**`qwen3.8-max`**（保留 `qwen-plus` / `qwen-max` 兼容）
+  - **DeepSeek**：升级为 **`deepseek-flash`**（默认）、**`deepseek-v4-pro`**（保留旧别名兼容）
+  - **火山豆包（Ark）**：升级为 **`doubao-seed-2-1-pro-260915`**（默认）、`doubao-seed-2-1-lite-260915`、`doubao-seed-2-1-turbo-260628`、`doubao-seed-evolving`
+  - **Kimi（Moonshot）**：升级为 **`kimi-k3.1-pro`**（默认）、`kimi-k3.1-pro-highspeed`、`kimi-k3`；补齐 `ThinkingAndPresetsRegressionTests` 3 组回归测试（全量 **122/122** 通过）
+
 ## 0.3.26 (2026-12-07)
 - **自动化可靠性与 HA 2026 模板全面加固 (`panel_macros.py` / `gate.py` / `xiaoai_bridge.py` / `verifier.py`)**：
   - **9 处 `trigger` Jinja 模板防 `UndefinedError` 加固**：兼容 HA 2026 手动触发传入 `trigger = {'platform': None}`（无 `to_state` / `from_state` / `id` 键），覆盖起源守卫、面板按键事件守卫、虚拟多控同步、回路双向场景切换、面板同步守卫及小爱虚拟事件/TTS 条件
