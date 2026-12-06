@@ -1,5 +1,19 @@
 # 更新日志
 
+## 0.3.26 (2026-12-07)
+- **自动化可靠性与 HA 2026 模板全面加固 (`panel_macros.py` / `gate.py` / `xiaoai_bridge.py` / `verifier.py`)**：
+  - **9 处 `trigger` Jinja 模板防 `UndefinedError` 加固**：兼容 HA 2026 手动触发传入 `trigger = {'platform': None}`（无 `to_state` / `from_state` / `id` 键），覆盖起源守卫、面板按键事件守卫、虚拟多控同步、回路双向场景切换、面板同步守卫及小爱虚拟事件/TTS 条件
+  - **消除更新与重绑时的自身冲突误报**：在 `update_automation`、确定性面板绑定、欧瑞博绑定、小爱绑定及 Matter 场景自动化升级校验中透传规则 `id` 给 `RuleGraphVerifier`
+  - **新增顶层互斥死条件检测与 `422` 硬拦截 (`CONTRADICTORY_CONDITIONS`)**：静态识别顶层 `and` 组合下对同一实体的互斥状态要求（支持 `state` / `and` / `template` 的 `is_state()` 与 `states()==` 比较，跳过顶层 `or` 防误报），阻止写入永不触发的死规则
+- **AI 诊断防幻觉与网桥/清理/界面修复 (`query_tools.py` / `automation_tools.py` / `gate.py` / `huawei_bridge.py` / `main.py` / `scene_tools.py` / `app.js`)**：
+  - 查询 `script.ai_scene_*` 时明确提示 HA `state.attributes` 不暴露 `sequence`（并非空壳），引导调用 `get_scene`；`diagnose_automation` 输出失败 `condition/N` 的实际表达式/别名并在命中 `to_state`/`from_state` 报错时附带自愈建议；`apply_draft` 区分误传 `snapshot_id` 返回 `400 INVALID_DRAFT_ID`
+  - 华为原生网桥冷启动快照增加有界重试（最多 `12 × 2.5s`）并在 `ctx.refresh_all()` 完成后主动调用 `notify_context_ready()`；删除场景清理严格限定目标 `entity_id` 且 `ctx.states` 为空时拒绝兜底全量清理
+  - 美化前端无 `alias` 模板条件胶囊文案并以空格分隔（修复 `templatetemplate` 粘连）
+- **新增「🔗 过桥中转（禁入场景，允许自动化）」设备标记与欧瑞博多场景切换说明 (`db.py` / `engine.py` / `gate.py` / `device_tools.py` / `orvibo_tools.py` / `base.py` / `orchestrator.py` / `app.js` / `index.html`)**：
+  - 支持在「全屋设备」表格一键「设为过桥 / 取消过桥」或通过 AI 工具 `set_bridge_only_role` 标记（SQLite `kv_store` 原子持久化），直接同步/立即应用欧瑞博中继绑定时自动标记
+  - LLM 上下文标注 `[过桥中转·禁入场景/仅限自动化]`，`normalize_scene_entities` 统一覆盖场景创建/更新/试光/抓取（混合提交自动剔除并告警，仅含过桥实体返回 `422 BRIDGE_ENTITY_SCENE_BLOCKED`），自动化仍完全允许调用
+  - 设置页与欧瑞博同步弹窗新增多场景切换推荐说明（共享同一批灯的切换场景不设退场场景、保持默认点动复位 + 单独空载回路做全关），选择退场场景时动态弹出防冲突提醒；补齐 `AutomationReliabilityRegressionTests` 6 项回归测试（全量 **119/119** 通过）
+
 ## 0.3.25 (2026-12-06)
 - **Zigbee2MQTT 未适配修复引擎全面升级 (`z2m_presets.py` / `z2m_converter.py` / `onboarding_tools.py` / `app.js` / `index.html`)**：
   - **内置 16 类 / 28 个实测精准指纹库 (`BUILTIN_Z2M_PRESETS`)**：完成老王 6 键 (`TS0726`/`_TZ3000_lnzln0v5`)、云控 6 键 (`_TZ3000_a9buwvb7`)、扩视 M9 单/二/三/四键（修复原 `3key.js` 缺失 `fzLocal`/`tzLocal` 崩溃，确认 `_TZ3000_iui8ijiw` 为标准 ZCL 4 端点）、扩视/华宇 M9 八键 (`TS0601`/`_TZE200_cfy91tl6`、`_TZE200_i7bbxvok`)、老王 6 键无线随意贴 (`TS0046`)、扩视/华宇 24G 毫米波雷达（升级 Z2M 2.x `e.illuminance()`）、自研 SmartAgent `SA-LD2410C-V1-DEV` 完整 `0xFC10` ESM 驱动 (`smartagent_presence_v1.mjs`)、华宇/扩视 92DA 窗帘电机、扩视 40A-1P 智能空开、双色温灯驱动与 RGBCW 五路灯带的去重清洗与 Z2M 2.x/1.x 双格式渲染；全面移除过宽 `zigbeeModel` 劫持
