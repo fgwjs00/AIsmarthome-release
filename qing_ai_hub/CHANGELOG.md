@@ -1,5 +1,17 @@
 # 更新日志
 
+## 0.3.23 (2026-12-06)
+- **华为原生网桥虚拟场景单击触发与改名/换房同步修复 (`huawei_bridge_worker.py` / `huawei_bridge.py`)**：
+  - **修复华为虚拟场景按钮需按两次才触发的问题**：`turn_on` / `toggle` 激活 `scene.*` 或 `script.ai_scene_*` 后先上报 `on`，在 `0.8s` 自动复位 `off` 并于 `3.0s` 二次确认推送 `off`；当华为 App 卡片缓存停留在 `ON` 导致首按发出单独 `turn_off` 时，经 `0.25s` 合并窗口与全实体 `0.6s` 批量全关防误触校验（拦截小艺「关闭所有设备/开关」误触发）及 `1.5s` 防抖后直接首按触发场景并回推确认 `off`
+  - **新增已注册设备改名/换房增量重推**：按 `sn` 追踪 `(dev_name, room_name)`，增量快照检测到已注册设备改名或调整房间时主动调用 `register_device_to_hilink(sn, 1)` 触发 C SDK 重新拉取名称与房间信息，并为新增及变更设备安排 `5s` / `15s` 延迟状态同步
+  - **补齐代理实体边界行为与后台任务强引用**：为 `automation.*` 与墙壁开关灯 `switch.*` 代理补齐 `toggle` 支持，墙壁开关灯 `turn_on(brightness<=0)` 自动转 `turn_off`，`automation.*` 镜像透传 `unavailable`；网桥子进程与指令转发 `asyncio.Task` 均持有强引用防 GC 静默回收
+- **欧瑞博点动继电器复位与云端会话任务加固 (`orvibo_tools.py` / `connector.py`)**：
+  - 绑定或生效欧瑞博场景点动继电器时自动复位卡在 `on` 的回路 (`reset_relay_if_stuck_on`)；端到端模拟触发测试在 `turn_off` 与 `turn_on` 之间增加 `0.35s` 间隔，防止 MatterBridge 合并指令或返回 `code 204`
+  - 为云端 `_schedule_save_sessions()` 后台保存任务补齐 `_bg_tasks` 强引用与完成回调清理
+- **界面文案专业化打磨与回归测试 (`commissioning_ui.js` / `index.html` / `xiaoai_tools.py` / `test_bridge_security_fixes.py`)**：
+  - 全面清理前端与工具文案中的不正式措辞，将交付体检条调整为「开箱交付体检 · 完成全部检查项即可交付使用」
+  - 补齐华为虚拟场景单击与防批量误触、代理 `toggle` / `brightness=0` / 改名换房重推、欧瑞博点动继电器复位 3 组回归测试（全量 104 项测试通过）
+
 ## 0.3.22 (2026-12-05)
 - **AI 引擎架构深度升级：技能域按需加载 + 本地极速快轨 + 不可信数据围栏 (`orchestrator.py` / `tools/base.py` / `context/engine.py` / `config.py` / `server.py`)**：
   - **环境感知工具剪枝与技能包按需解锁 (`TOOL_SKILL_PACKS` / `load_tool_pack`)**：默认仅加载高频核心工具，结合家中实际接入生态按需动态加载专业技能包，工具 Schema Token 开销降幅 ≥ 60% 且保持 KV-Cache 前缀稳定，大幅降低大模型响应延迟与调用成本
@@ -8,7 +20,7 @@
 - **神经符号自动化冲突验证器 & 6 项确定性秒诊体检 (`safety/verifier.py` / `safety/gate.py` / `automation_tools.py` / `device_tools.py`)**：
   - **新增 `RuleGraphVerifier` 四类静态冲突校验**：草稿落盘前与自动化诊断时毫秒级检测「同触发相反动作（含数值区间相交判定）」「自激与跨规则触发-动作死循环（自动豁免带防回打保护的虚拟双控）」「同一物理面板按键手势争用」与「物理常识安全冲突（如烟雾/燃气告警关窗锁门、开窗强制制冷制热）」
   - **自动化 6 项确定性体检与一键修复建议 (`diagnose_automation`)**：结合 HA Trace 与规则图静态体检，一键输出可执行修复方案
-  - **傻瓜防闯祸安全护栏**：对路由器/光猫/冰箱/鱼缸/总闸等关键负载的关闭操作自动升至 L2 确认保护，并增加批量开关半径保护与时光机一键回滚
+  - **防误操作安全护栏**：对路由器/光猫/冰箱/鱼缸/总闸等关键负载的关闭操作自动升至 L2 确认保护，并增加批量开关半径保护与时光机一键回滚
 - **前端模块化交付体验与 SQLite 并发加固 (`static/modules/commissioning_ui.js` / `minify_static.py` / `store/db.py` / `index.html` / `app.js` / `styles.css`)**：
   - **开箱 5 步交付绿灯体检条**：聊天顶部动态展示「接入设备 → 房间分区 → 城市日落校准 → 调试场景/联动 → 云端绑定交付」5 步进度，点一项直达处理，全部绿灯后自动收起；新增自动化 6 项秒诊一键修复卡与歧义点选消歧卡，构建脚本同步支持 `static/modules/*.js` 压缩与哈希防缓存
   - **SQLite 单线程异步写队列**：串行化落盘并保障读后写一致性，彻底消除高并发场景下的数据库锁冲突；新增 `test_architecture_upgrades.py` 与 HomeBench-CN 轻量边界评测套件（总计 101 项测试全通过）
