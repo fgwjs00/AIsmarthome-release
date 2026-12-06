@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.3.25 (2026-12-06)
+- **Zigbee2MQTT 未适配修复引擎全面升级 (`z2m_presets.py` / `z2m_converter.py` / `onboarding_tools.py` / `app.js` / `index.html`)**：
+  - **内置 16 类 / 28 个实测精准指纹库 (`BUILTIN_Z2M_PRESETS`)**：完成老王 6 键 (`TS0726`/`_TZ3000_lnzln0v5`)、云控 6 键 (`_TZ3000_a9buwvb7`)、扩视 M9 单/二/三/四键（修复原 `3key.js` 缺失 `fzLocal`/`tzLocal` 崩溃，确认 `_TZ3000_iui8ijiw` 为标准 ZCL 4 端点）、扩视/华宇 M9 八键 (`TS0601`/`_TZE200_cfy91tl6`、`_TZE200_i7bbxvok`)、老王 6 键无线随意贴 (`TS0046`)、扩视/华宇 24G 毫米波雷达（升级 Z2M 2.x `e.illuminance()`）、自研 SmartAgent `SA-LD2410C-V1-DEV` 完整 `0xFC10` ESM 驱动 (`smartagent_presence_v1.mjs`)、华宇/扩视 92DA 窗帘电机、扩视 40A-1P 智能空开、双色温灯驱动与 RGBCW 五路灯带的去重清洗与 Z2M 2.x/1.x 双格式渲染；全面移除过宽 `zigbeeModel` 劫持
+  - **修复 4 项通用硬件簇推导 Bug 并补齐模板**：标准窗帘/照明识别优先于辅助 `manuSpecificTuya` (`0xEF00`) 簇且 `TS0501`/`TS0502` 优先判为 `light_cct`（涂鸦灯具自动生成 `tuyaLight` + `colorCapabilities`）；修复单键 `TS0726` 误生成 4 路假开关；新增 `tuya_wireless_scene` (`TS004x` 电池随意贴) 与 `presence_env_sensor`（保留 `m.occupancy()` 并按供电类型避免插电雷达误生假电量）；单路涂鸦开关补齐 `reporting.bind`
+  - **Gitee 远端指纹库一键热更新 (`sync_z2m_preset_library`)**：默认对接 `aismarthome-release/z2m_converters/index.json`（支持自定义公网 HTTPS 源，无需重打 Docker 镜像）；仅限受信任 Web UI 触发，内置 SSRF / 跨源 / 重定向 / 体积上限防护，逐条执行 SHA-256 与 `validate_converter_code()` 白名单校验后持久化缓存至 `data_dir/z2m_remote_presets.json`
+  - **旧版 `.js` / 涂鸦 IoT DP `JSON` 一键转 `.mjs` (`convert_z2m_external_source`)**：支持本地选文件或直接粘贴；离线自动去除 `createRequire`、将白名单 `require()` 转为原生 ESM `import`、清理未使用废弃导入（`develco`/`lumi`/`legacy`/`logger`）、升级 `illuminance_lux` 与 `tuyaMagicPacket()`、自动补齐缺失的 `TS0726_action` / `TS0726_switch_mode` / `utils`、剥离过宽 `zigbeeModel` 并支持覆写精确指纹；涂鸦 API Explorer 规格 JSON 离线解析生成 `tuyaBase({ dp: true })` + `tuyaDatapoints`，并可选 AI 语义优化
+  - **弹窗工作台与专项回归测试 (`test_49`)**：弹窗新增实测指纹库状态栏与 Gitee 同步按钮、命中实测指纹徽章、下拉框实测指纹分组及可折叠 `.js`/DP JSON 导入清洗面板
+
 ## 0.3.24 (2026-12-06)
 - **分层智能设备编组引擎升级 (`zigbee.py` / `gate.py` / `device_tools.py` / `base.py` / `orchestrator.py`)**：
   - **Zigbee2MQTT 原生硬件组播组 (`upsert_z2m_group` / `remove_z2m_group` / `list_z2m_groups`)**：`create_device_group` 新增 `mode` 参数（`auto` / `z2m` / `ha`，默认 `auto`）；当全员为 Z2M 设备且桥接在线时自动优先创建 Z2M 原生 Zigbee 群组（单帧硬件组播、毫秒级齐亮），支持直连 MQTT 按 `transaction` 等待 `bridge/response/*` 回执（鉴权拒绝自动回退 HA `mqtt.publish`，已发出但超时无回执明确返回失败以便 `auto` 无感降级）
