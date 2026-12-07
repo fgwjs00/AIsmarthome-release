@@ -1,5 +1,18 @@
 # 更新日志
 
+## 0.3.29 (2026-12-07)
+- **米家 / OAuth 品牌配网弹窗全链路修复 (`client.py` / `onboarding_tools.py` / `app.js` / `styles.css`)**：
+  - **富文本授权链接可点击与防 XSS 渲染**：解析 HA Config Flow 文案/占位符中的 HTML `<a>`、Markdown 与裸 `http(s)` 链接（自动解码 HTML 实体、严格拦截 `javascript:`/`data:` 等协议），在 `progress` / `external` 步骤渲染「打开登录页」主按钮与「📋 复制登录链接」，同步修复 `form.description` / `abort.reason_message` / `field.helper` 原样显示转义 HTML 的问题
+  - **修复授权后无响应（轮询重入重置 OAuth 会话）**：订阅 HA WebSocket `data_entry_flow_progressed` 事件并维护每流递增序号 `progress_seq`，前端改为 2s 被动轮询（`poll_only=True, since_seq`），仅在收到 HA 推送推进事件后才调用 `GET`（`async_configure`），彻底杜绝 `xiaomi_home` 的 `webhook_id` / `state` / `device_id` 被定时轮询静默重置作废且避免 DOM 重建打断点击
+  - **远程隧道 / 局域网 IP 下本机安全转发 OAuth 回调**：新增受信任 UI 专用工具 `complete_flow_oauth_callback` 与 `trigger_local_oauth_webhook`（严格正则校验 `webhook_id`、仅提取 `code`/`state`/`error`/`error_description`、禁止重定向、零 SSRF、校验 `expected_webhook_id`/`expected_state` 拦截旧链接），解决 `homeassistant.local:8123` 无法解析时的授权闭环
+  - **配置流生命周期、翻译与安全加固**：新增 UI 专用 `abort_integration_flow`（关闭/切换弹窗释放未完成流防 `already_in_progress`）；支持 `options` / `config` 双向翻译及 `step.{id}.progress.{action}` 兜底；对 LLM 通道脱敏内嵌 OAuth URL 与 `state`/`webhook_id`；`progress_done` 自动推进、`create_entry` 自动刷新全屋上下文、`404` 映射友好 `FLOW_EXPIRED` 与一键重启；补齐数字输入框 `step`/`min`/`max`、单位后缀与 `type="email"`
+- **全屋设备表格与场景/自动化删除交互优化 (`app.js` / `index.html` / `styles.css`)**：
+  - **「全屋设备」表格防遮挡布局**：启用 `table-layout: fixed` 紧凑列宽，主控实体改为纵向单行省略胶囊（悬停查看完整 ID、点击一键复制、超出 2 个显示 `+{N} 个实体`），右侧「操作」列改为 **`position: sticky; right: 0` 不透明吸右固定**，长实体名不再挤掉「仅限联动 / 改名 / 隐藏」按钮
+  - **「场景 / 自动化」删除改为当前页弹窗二次确认**：复用 `applyDraftWithConfirm` 与 `openConfirmDialog`（支持多行换行与红色危险按钮样式），展示后端草稿告警与 L2/L3 风险级别，取消自动丢弃草稿、确认保留时光机回滚快照，不再强制跳回「AI 创作台」
+- **欧瑞博点动同步体验优化 (`panel_macros.py` / `orvibo_tools.py`)**：
+  - **单向进场手动测试直通**：无退场场景（如欧瑞博点动复位模式）下，在 HA 或 AI 助手手动点击「运行动作 / 触发测试」时直接执行进场场景，不再因回路平时处于 `off` 待命而静默跳过（双向开/关模式保持 `is_state()` 判断，并兼容 `parse_panel_macro_action` 双向反解析）
+  - **消除复位 `on → off` 幽灵 Trace**：无退场场景时自动仅监听 `off → on`（`press_type="turn_on"`），自动点动复位关闭回路不再产生“跳过”追踪记录干扰排查；配置退场场景时仍监听 `any_toggle`（新增 `ConfigFlowOAuthRegressionTests` 4 项回归及欧瑞博点动断言，全量 **126/126** 通过）
+
 ## 0.3.28 (2026-12-07)
 - **界面文案专业化与模型一键快捷选择 (`app.js` / `index.html` / `styles.css` / `orchestrator.py` / `engine.py` / `gate.py` / `base.py` / `device_tools.py` / `orvibo_tools.py`)**：
   - **统一将「过桥中转」更名为「🔗 仅限联动」**：按钮文案调整为「`仅限联动` / `允许场景`」，同步更新全屋设备徽章、Toast、设置说明卡、欧瑞博同步弹窗、工具提示、场景拦截警告与 LLM 上下文标签 `[仅限联动·不入场景]`；底层 SQLite 存储键 `bridge_only_items` 与已标记设备 100% 向后兼容不丢失，AI 对话意图路由同时兼容“仅限联动 / 联动专用 / 排除场景 / 不入场景 / 过桥 / 桥接”等说法
