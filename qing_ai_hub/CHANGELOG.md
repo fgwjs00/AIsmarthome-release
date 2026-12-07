@@ -1,5 +1,17 @@
 # 更新日志
 
+## 0.3.30 (2026-12-07)
+- **欧瑞博物理按键「⚡ 极速翻转·免复位」模式 (`orvibo_tools.py` / `app.js`)**：
+  - `bind_orvibo_scene_relay` 与「欧瑞博场景同步」弹窗新增 **触发方式 (`trigger_mode`)**：支持 **`toggle`（⚡ 极速翻转·免复位）** 与 **`momentary`（点动复位，默认兼容）**
+  - 极速翻转模式下 `off → on` 与 `on → off` 均直接激活目标场景，**不再回发 `turn_off` 复位指令**，每按一次减少 2 次 Matter 通信并彻底消除 4–9 秒（网桥超时时可达 120 秒）的复位回报死窗；`list_bindings()` 准确识别并展示 `⚡ 极速翻转·免复位` 徽章及专属配置说明
+- **Matter 多场景跨脚本互斥防并发 `code 204` (`gate.py`)**：
+  - 保持单场景 `80ms` 高速串行不变；多台 Matter 设备编译 `script.ai_scene_*` 时在头部自动注入规范化只读互斥块，连按多个模式键时立即中止其他正在执行的 `script.ai_scene_*`（无人并发时 `<1ms` 零额外延迟）
+  - `_is_canonical_serial_scene_mutex_step` 对互斥块执行严格字段级白名单校验（允许 YAML 折行空白归一，任何篡改立即 Fail-Closed 判 L3，不影响华为桥接与安全门禁穿透核验）；`activate_scene_resilient` 同步在运行期预停其他在跑 `script.ai_scene_*`，无需重建即可保护存量脚本
+- **华为智慧生活虚拟场景卡片「离线」根治 (`huawei_bridge.py` / `huawei_bridge_worker.py` / `app.js`)**：
+  - **补发子设备上线态 (`status=1`)**：修复上游 `hwbridge.py` 新建卡片时 0ms 连发 `status=3` + `status=1` 被 C SDK `batch bind` 吞掉、以及重启/断网重连后仅推 `sync_device_state()` 导致虚拟场景/自动化卡片长期显示「离线」的问题——在 `bridge_work` 从 `False → True` 上线后与增量新增后 `(+15s / +38s)` 自动补发 `register_device_to_hilink(sn, 1)` + 属性同步
+  - **手动「🔄 立即同步」强制唤醒在线态**：`sync_now()` 透传 `force_online=True`，立即对全部在线子设备重发 `status=1` 与最新状态
+  - **透出实时 `bridge_online` 与日志降噪**：新增 `☁️ 华为云在线 / ⏳ 华为云连接中` 实时状态徽章（区分历史持久化 `paired` 与实时 `bridge_work`）；自动过滤 C SDK 高频刷屏的 `12.notify response token (cbCount:0)` 心跳日志（统计折叠条数）并将界面日志窗口扩大至最近 `40` 条（缓冲区 `120` 条）
+
 ## 0.3.29 (2026-12-07)
 - **米家 / OAuth 品牌配网弹窗全链路修复 (`client.py` / `onboarding_tools.py` / `app.js` / `styles.css`)**：
   - **富文本授权链接可点击与防 XSS 渲染**：解析 HA Config Flow 文案/占位符中的 HTML `<a>`、Markdown 与裸 `http(s)` 链接（自动解码 HTML 实体、严格拦截 `javascript:`/`data:` 等协议），在 `progress` / `external` 步骤渲染「打开登录页」主按钮与「📋 复制登录链接」，同步修复 `form.description` / `abort.reason_message` / `field.helper` 原样显示转义 HTML 的问题
