@@ -1,5 +1,10 @@
 # 更新日志
 
+## 0.3.28 (2026-12-07)
+- **界面文案专业化与模型一键快捷选择 (`app.js` / `index.html` / `styles.css` / `orchestrator.py` / `engine.py` / `gate.py` / `base.py` / `device_tools.py` / `orvibo_tools.py`)**：
+  - **统一将「过桥中转」更名为「🔗 仅限联动」**：按钮文案调整为「`仅限联动` / `允许场景`」，同步更新全屋设备徽章、Toast、设置说明卡、欧瑞博同步弹窗、工具提示、场景拦截警告与 LLM 上下文标签 `[仅限联动·不入场景]`；底层 SQLite 存储键 `bridge_only_items` 与已标记设备 100% 向后兼容不丢失，AI 对话意图路由同时兼容“仅限联动 / 联动专用 / 排除场景 / 不入场景 / 过桥 / 桥接”等说法
+  - **新增一键点选推荐模型芯片 (`#modelQuickChips`)**：在「模型名称」输入框下方直接平铺展示当前服务商全部推荐模型及定位标签（如百炼 `qwen4-max 旗舰`、`qwen3.7-plus 均衡`、`qwen3.8-flash 极速`、DeepSeek `deepseek-flash 推荐` / `deepseek-v4-pro 旗舰`、豆包 `doubao-seed-2-1-pro-260915 旗舰`、Kimi `kimi-k3.1-pro 旗舰`），点击即可一键填入并实时同步高亮，彻底解决浏览器 `<datalist>` 按当前输入过滤导致看不到 `qwen4-max` 的问题；通义千问服务商卡片副标题更新显示 `qwen4-max · 3.7`（全量 **122/122** 项测试通过）
+
 ## 0.3.27 (2026-12-07)
 - **新一代深度思考模型全链路兼容（`orchestrator.py` / `config.py` / `server.py` / `app.js` / `index.html`）**：
   - **多轮工具调用 `reasoning_content` / `reasoning_details` 完整透传**：流式 SSE 与非流式降级响应均自动提取思考文本与加密/结构化 `reasoning_details` 签名块，在同轮连续 Function Calling 中原样写回 `assistant(tool_calls)` 消息（彻底解决 `qwen4-max` `preserve_thinking` 断链与 `deepseek-flash` HTTP 400 `reasoning_content must be passed back` 报错），并按字符预算持久化回放至历史工具步骤
