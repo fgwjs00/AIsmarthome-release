@@ -1,5 +1,36 @@
 # 更新日志
 
+## 0.3.33 (2026-12-11)
+- **两轮全面对抗审计安全与稳定性加固（覆盖电视监控弹窗、Apple/HAMH 串行场景同步、主流空调/电视目录与前端交互）**：
+  - **电视监控弹窗纵深防护与协议修正 (`tv_popup.py` / `tv_popup_tools.py` / `client.py` / `ids.py` / `diagnostics.py` / `gate.py` / `change_tools.py` / `server.py` / `main.py` / `orchestrator.py`)**：
+    - **严格 Fail-Closed L3 保护**：`bind_tv_camera_popup` 与 `unbind_tv_camera_popup` 调用 `get_automation_config(..., raise_on_error=True)` 并在读取失败、离线、分文件配置（存在实况实体但无法读回配置）或原规则含 L3 高危动作时统一升为 `L3` 强确认，严防静默覆盖/删除高危自动化；HDMI `hdmi_source` 严格封禁 Jinja2 模板、YAML 标签与换行控制字符
+    - **协议与生命周期修复**：TvOverlay `/notify` 载荷修正为官方字段 `seconds`（替代 `duration`）并增加 2MB Base64 抓拍体积保护；PiPup 降级至 `snapshot_ha_url` 严格收紧为仅 HTTP `415`；`fetch_camera_snapshot` 校验 HTTP `200` 与 `image/*` MIME；`validate_lan_tv_host` 拦截 IPv6 `%` 作用域与非私网 `::ffff:` 映射、`validate_local_media_url` 拦截反斜杠走私与非法端口；`kv_store` 全部改为原子 `update_kv_json`、回滚备份按 `change_id` 隔离、丢弃草稿清理暂存规则、停机时先关 `ha.close()` 再关 `tv_popup_mgr.close()`
+    - **全链路凭据脱敏统一**：`redact_url_string` 支持密码含 `@`、空用户名、扩展敏感 query 参数及无空白前缀内嵌 URL（含中文报错/紧凑 JSON）；同步接入 `diagnostics.sanitize_log_text`、SSE `tool_call` 事件与 `validate_lan_tv_host` 报错消息
+  - **Apple HomeKit & 通用 Matter 网桥 (HAMH) 真实 HAOS 兼容与 Fail-Closed 升级 (`ecosystem_bridge.py` / `gate.py` / `app.js`)**：
+    - **HAMH 切换为严格 Fail-Closed 显式白名单**：弃用 Fail-Open 通配符 `script.ai_scene_*` + 黑名单方案，后端与前端 Ingress 路径均只写入经 `SafetyGate` 穿透核验的安全 `safe_ai_scenes` 精确白名单（同时自动迁移清理旧 `domain: script` 与通配符），杜绝 Ingress-Only 环境下新增/修改的高危脚本意外外泄；修复前端 `installing` 状态误触发同步与 `huawei_smarthome` `.installed` 属性错读 Bug
+    - **Apple HomeKit 真实 HA Core 契约对齐**：兼容不持久化 `include_exclude_mode` 的手工 `include` 模式识别（凭 `include_entities` 非空保护不覆盖）、现代 `selector.select.options` 解析、跳过 YAML `import` 条目、过滤 `suggested_value: None` 防 Voluptuous 校验失败、中途异常时 `DELETE` 中止残留 OptionsFlow；`gate=None` 严格 Fail-Closed、优先按实体注册表 `unique_id` 查脚本配置；若 `exclude` 步骤缺失或截断活跃排除脚本立即自动二次回滚剥离 `script` 域；任意 `script.*` 经 `SafetyGate` 写入或回滚均触发跨生态同步
+  - **品牌目录分词检索、意图路由防误触发与平滑重启检测 (`onboarding_tools.py` / `orchestrator.py` / `engine.py` / `base.py` / `app.js` / `styles.css`)**：
+    - 前后端同步升级分词与 5 级相关性排序（`小米电视`、`美的空调`、`大金空调`、`海信`、`海康监控`、`约克空调`、`创维电视`、`苹果` 精准命中且主品牌置顶），解除 `androidtv` 对 `androidtv_remote` 的跨条目干扰，并在 HAOS Supervisor 下拦截 `hwhomebridge` 自动安装与配置流（卡片直达内置华为原生网桥向导）
+    - 精简 `onboarding_z2m` 与 `tv_camera` 意图正则移除裸品牌名，消除日常控空调/电视/摄像头时的技能包误挂载；`GET /api/v1/status` 透出 `ha_connect_seq` 连接代际号，前端平滑重启接续逻辑消除瞬断误判与超时等待；补齐全部 113 个工具的 `TOOL_CN_LABELS` 中文标签并优化品牌头像渲染与华为同步提示文案
+
+## 0.3.32 (2026-12-11)
+- **海康威视 ISAPI 本地监控 + 主流空调与电视厂家全量一键集成扩展 (`installer.py` / `onboarding_tools.py` / `engine.py` / `orchestrator.py` / `base.py` / `app.js`)**：
+  - **一键免 HACS 在线安装清单新增 8 款高活跃度集成**：
+    - 安防监控：**海康威视 NVR/IPC/门铃本地 ISAPI (`hikvision_next` · `maciej-or/hikvision_next`)**
+    - 主流空调/中央空调：**大金金制空气 DS-AIR 本地网关 (`ds_air` · `mypal/ha-dsair`)**、**约克智慧家中央空调 (`york_smart_home` · `mufeng05/ha-york-smart-home`)**、**海信/日立/约克 VRF Modbus 本地集成 (`hisense_vrf` · `buchuman/hisense_vrf`)**、**海信爱家/科龙 (`hisense` · `manymuch/HisenseHA`)**、**奥克斯空调 (`aux_cloud` · `maeek/ha-aux-cloud`)**、**松下空调 (`panasonic_cc` · `sockless-coding/panasonic_cc`)**
+    - 智能电视：**海信/Vidda VIDAA OS 本地 MQTT 集成 (`vidaa_tv` · `warrenrees/ha_vidaatv`)**
+  - **品牌目录与官方内置集成全面补齐**：新增官方内置空调（海信/科龙本地模块 `hisense_aehw4a1`、三菱电机 `melcloud`、LG ThinQ `lg_thinq`）及电视/投影独立入口（`androidtv`、`androidtv_remote`、索尼 `braviatv`、LG `webostv`、三星 `samsungtv`、Apple TV `apple_tv`、飞利浦 `philips_js`、松下 `panasonic_viera`、爱普生投影 `epson`、`dlna_dmr`），补齐品牌关键词、意图路由、前端品牌图标，并隔离自定义组件 `fallback_domains` 防止已有泛用集成阻断一键安装入口
+
+## 0.3.31 (2026-12-11)
+- **门铃/事件 → 电视监控画中画弹窗引擎与电视/海康接入目录 (`tv_popup.py` / `tv_popup_tools.py` / `client.py` / `gate.py` / `onboarding_tools.py` / `engine.py` / `orchestrator.py` / `base.py` / `ids.py` / `app.js`)**：
+  - **免改 `configuration.yaml` / 免重启 / 免 GMS 电视弹窗**：新增 `tv_camera` 按需技能包与 4 个工具（`get_tv_camera_popup_status`、`bind_tv_camera_popup`、`test_tv_camera_popup`、`unbind_tv_camera_popup`），支持 **PiPup (`:7979/notify`)**（go2rtc 网页流 / RTSP·HLS / multipart 抓拍图 + `camera_proxy` 兜底）、**TvOverlay (`:5001/notify`)**（RTSP·HLS / Base64 抓拍图）以及 **海康 NVR HDMI 切源 (`hdmi`)**（纯原生 HA 自动化切源 + 倒计时自动切回原信号源，适配纯 Linux VIDAA 海信与华为智慧屏）
+  - **严格纵深安全与凭据隔离**：仅放行 RFC1918/ULA 私网 IP 与 `.local`/`.lan`（封禁公网、CGNAT、回环、链路本地、HAOS Supervisor 网段及 HTTP 3xx 重定向），采用 `kv_store` 待确认暂存（`stage_pending_rule` / `commit_pending_rule`）与内部备份回滚机制，确保 RTSP 密码与查询串 `token`/`password` 绝不进入草稿、变更记录、SSE 或审计日志；`SafetyGate` 仅对规范化 `qing_tv_camera_popup` 事件动作定向豁免 L3，任意其他 HA `event` 动作保持 L3 强拦截；修复连续按铃冷却防抖并发竞态并在推送失败时自动回退冷却时间戳允许重试
+  - **主流电视与监控接入目录**：在品牌目录与设备能力体检中新增海康威视/ONVIF/通用 RTSP、创维/酷开/海信/TCL 安卓电视（ADB）、海信/Vidda（DLNA）、索尼/LG/三星/Apple TV 与 `camera` 能力识别，附带海信/创维 U 盘装 APK、ADB 悬浮窗授权命令与海康 H.264 子码流（`x02`）配置说明
+- **Apple HomeKit 与通用 Matter 网桥 (HAMH) 串行场景安全同步与跨生态口径校准 (`ecosystem_bridge.py` / `gate.py` / `main.py` / `location_ecosystem_tools.py` / `base.py` / `app.js` / `index.html`)**：
+  - **安全纳入 `script.ai_scene_*` 串行场景**：勾选 `scene` 品类时，Apple HomeKit 通过两步 Options Flow 精确纳入经 `SafetyGate` 穿透核验的安全 `script.ai_scene_*`（含 Matter 防并发串行场景与小爱播报场景），同时在 `exclude` 步骤严格排除一切用户自定义 `script.*` 及高危/禁用脚本（不支持 `exclude` 步骤时 Fail-Closed 拒绝放行 `script` 域，且尊重用户在 HA 手工配置的 `include-only` 模式）；通用 Matter 网桥（HAMH）同步注入 `pattern: script.ai_scene_*` 并排除高危脚本，绝不放行 `domain: script`
+  - **生命周期自动联动**：在 `SafetyGate.apply_draft` / `rollback_change` 与 `HAClient.on_event` 接入自动校准，新增或删除 `script.ai_scene_*` 时自动同步 Apple HomeKit 白名单而不重置配对
+  - **校准 Apple 与华为房间/场景同步说明**：明确 Apple HomeKit 受 HAP 协议限制不自动同步房间（建议设备带房间前缀并在苹果端分配房间），场景以虚拟开关呈现；明确华为原生网桥「首次同步带入房间」（首次配对会将轻主机房间名带入华为 App，已配对设备后续在 HA 改房间不会覆盖华为侧，需在华为 App 内调整）
+
 ## 0.3.30 (2026-12-07)
 - **欧瑞博物理按键「⚡ 极速翻转·免复位」模式 (`orvibo_tools.py` / `app.js`)**：
   - `bind_orvibo_scene_relay` 与「欧瑞博场景同步」弹窗新增 **触发方式 (`trigger_mode`)**：支持 **`toggle`（⚡ 极速翻转·免复位）** 与 **`momentary`（点动复位，默认兼容）**
