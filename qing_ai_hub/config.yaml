@@ -1,5 +1,5 @@
-name: "轻主机 AI 助手"
-version: "0.3.33"
+name: "智核AI中枢"
+version: "0.4.0"
 slug: "qing_ai_hub"
 description: "全品牌智能家居 AI 场景与自动化创建调试、Zigbee 全协调器兼容与设备快速接入管理助手（默认通义千问）"
 # 预构建商业二进制多架构镜像（阿里云杭州 ACR 国内高速直拉，自动适配 aarch64 与 amd64）
@@ -14,7 +14,7 @@ host_network: true
 ingress: true
 ingress_port: 8099
 panel_icon: "mdi:robot-happy-outline"
-panel_title: "AI 助手"
+panel_title: "智核AI中枢"
 panel_admin: true
 homeassistant_api: true
 hassio_api: true
@@ -47,7 +47,7 @@ options:
   cloud:
     enabled: false
     cloud_url: "https://cloud.tuojiayi.com"
-    gateway_label: "轻主机"
+    gateway_label: "智核AI中枢"
   log_level: "info"
 schema:
   llm:

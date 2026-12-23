@@ -1,5 +1,27 @@
 # 更新日志
 
+## 0.4.0 (2026-12-23)
+- **品牌升级为「智核AI中枢」**：
+  - 统一 Add-on 名称、侧边栏标题、默认网关名与 Web 工作台品牌标识为 **智核AI中枢**，保持 `slug: qing_ai_hub` 与全部存量配置/数据库平滑升级兼容
+- **八轮深度对抗审计、AI 创作台与全链路工程可靠性加固 (`orchestrator.py` / `gate.py` / `verifier.py` / `db.py` / `server.py` / `app.js` 等)**：
+  - **SQLite 双代备份与数据一致性**：强化 0 字节损坏自动恢复、显式删除会话/变更记录同步覆盖主备与 `.prev` 副本防复活、跨会话快照与草稿强隔离、批量修改前重读防覆盖手改、草稿 `source_draft_id` 原子互斥与时光机 `409 ROLLBACK_CONFLICT` 二次确认
+  - **AI 创作台防误控与诚实核验**：修复跨房间/别名消歧误匹配、未授权直写与虚假成功播报、试光/恢复真实回读校验（区分 `unverified` 与部分恢复）、住户手动接管保护、广域目标关键负载断电保护及反向词序诚实核验
+  - **自动化规则推理与全屋巡检引擎**：补齐多规则闭环、复合触发器互斥、数值/时间/星期/昼夜条件推理、延时后时间窗与日落校验、串行场景前置条件保护、纯本地免模型全屋诊断巡检与 RK3566 性能优化
+  - **可视化自动化与后端安全加固**：三方并发自动合并与同字段 `409` 冲突拦截、保留人员 `home` 状态与时间秒数、禁用规则不误计交付、云端隧道暂停/去重/鉴权与脱敏诊断加固
+- **Zigbee2MQTT 适配、离线签名与运行态整治 (`zigbee.py` / `z2m_converter.py` / `z2m_presets.py` / `z2m_preview.py` / `z2m_runtime.py` / `z2m_target.py` / `tools/sign_z2m_presets.py`)**：
+  - 新增转换器运行态预检、安全预览弹窗、实例/MQTT 作用域精确解析与 Ed25519 离线签名目录验签（拒绝未签名/篡改替换），加载失败不覆盖旧适配文件；清理操作严格限定范围不误重置整个 Zigbee 网络
+- **跨生态同步深度修复与 Apple HomeKit 按房间分网桥（测试版） (`ecosystem_bridge.py` / `huawei_bridge.py` / `huawei_bridge_worker.py` / `mijia_geek_client.py` / `xiaoai_bridge.py` / `orvibo_tools.py`)**：
+  - **Apple HomeKit**：新增 **按房间分网桥（测试版）** 突破单桥 149 配件上限并简化苹果端分房归类；支持多桥独立管理、保留用户手工配置与排除列表、重置严格限定目标网桥
+  - **米家中枢网关极客版 & 小爱同学**：修复极客版直连参数、独立网关档案隔离防切换误删、完整备份恢复流图/变量/启停状态、`setGraph` 超时回读确认与小爱场景语音恢复
+  - **华为智慧生活 & Matter & 欧瑞博**：强化华为导入/导出真实状态检测与同步回执、持久化映射防临时离线丢设备、Matter 合并保留手工规则、欧瑞博退场绑定清理与开关测试防双发
+- **中国大陆全屋生态扩展（测试版） (`installer.py` / `onboarding_tools.py` / `device_tools.py` / `engine.py` / `scene_tools.py`)**：
+  - 新增 **易来 Pro (`yeelight_pro`)**、**UIOT 超级智慧家官方云端 (`uiot_home`)** 一键安装与品牌目录（标注测试版），修复 `discover_devices(protocol="wifi")` 过滤 `yeelight` 的问题，新增原厂情景按钮受限白名单（严拒复位/重启/配网按钮）
+  - 新增 **同灯多源单活主控去重（测试版）**（`manage_multi_source_devices`，由业主人工确认唯一主控源，自动退出 AI/场景/苹果/华为重复暴露）与 **云端轮询指令回执诚实性**（区分 `state_confirmed` / `submitted_unconfirmed` / `submitted_stateless`）
+  - 新增 **千问智家（原天猫精灵全屋智能）（测试版 · 待官方授权）**：兼容旧名搜索，独立拆分 P08 导入与 P09 发布授权门禁与现场登记（`manage_qianwen_integration`），未获官方授权前禁止启用或采集凭证
+- **车家互联（测试版 · 严格合规只读模式） (`vehicle_home.py` / `vehicle_tools.py` / `gate.py` / `diagnostics.py` / `app.js` / `index.html`)**：
+  - 仅安全纳管业主已在 HA 中安装的车辆集成，不内置任何未授权第三方车厂插件；施加全局只读隔离护栏（车辆门锁、启动、空调、开关与定位全面隔离出家庭列表、AI、场景、自动化、苹果/华为网桥，跨通道硬拦截 `HTTP 403 VEHICLE_READ_ONLY`）
+  - 支持 EV/PHEV 车况与源端时间戳新鲜度校验、定位默认关闭不存坐标轨迹（诊断日志脱敏 VIN 与经纬度）、本地事件驱动夜间归家门磁联动亮灯（仅控选定关闭的家庭灯、单次去重）、充满/低电提醒及撤销授权即时 0 动作
+
 ## 0.3.33 (2026-12-11)
 - **两轮全面对抗审计安全与稳定性加固（覆盖电视监控弹窗、Apple/HAMH 串行场景同步、主流空调/电视目录与前端交互）**：
   - **电视监控弹窗纵深防护与协议修正 (`tv_popup.py` / `tv_popup_tools.py` / `client.py` / `ids.py` / `diagnostics.py` / `gate.py` / `change_tools.py` / `server.py` / `main.py` / `orchestrator.py`)**：
