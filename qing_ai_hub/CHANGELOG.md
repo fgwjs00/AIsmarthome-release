@@ -1,5 +1,17 @@
 # 更新日志
 
+## 0.4.1 (2026-12-25)
+- **反过度防御、全栈瘦身与客户优先体验优化 (`orchestrator.py` / `gate.py` / `verifier.py` / `config.py` / `connector.py` / `scene_tools.py` / `automation_tools.py` 等)**：
+  - 净精简超 1.3 万行冗余防御代码，消除 YAML 自动化与外部场景误拦截、规则校验假阳性及 OpenClash Fake-IP / 局域网自建反代云端地址误判，同时完整保留 L3 物理安防门禁、车辆只读隔离与高危脚本分类红线；支持 `ALLOW_LAN_DEV` 局域网调试监听与 Supervisor `cloud.enabled=true` 优先恢复
+  - 将车家互联、同灯多源去重、千问智家等测试版能力统一收归品牌目录「测试版」分类，保持快速配网主界面简洁聚焦
+- **前端模态弹窗按需懒加载重构与构建脚本加固 (`app.js` / `index.html` / `modules/modals/*.js` / `minify_static.py` / `export_binary_addon.py`)**：
+  - 将可视化编排、跨生态桥接、云端与 Z2M、欧瑞博/小爱/极客版、大陆生态测试版拆分为 5 个独立按需懒加载模块（`visual_builder.js` / `eco_bridge.js` / `cloud_z2m.js` / `orvibo_xiaoai_geek.js` / `mainland_beta.js`），显著缩减主入口 `app.js` 体积并修复 `bootstrap` 边界与并发锁卡问题
+  - 升级 `minify_static.py` 递归扫描 `modules/**/*.js` 确保全部懒加载子模块经 `esbuild` 混淆压缩；同步补齐 `export_binary_addon.py` 运行镜像 `nodejs` 依赖与「智核AI中枢」镜像标题
+- **Zigbee 局域网网络协调器主动发现与 Z2M 安全加固 (`zigbee.py` / `z2m_converter.py` / `z2m_presets.py` / `z2m_target.py`)**：
+  - 快速配网页新增「🔍 扫描局域网网关」入口，支持主动发现局域网 mDNS / HA 网络协调器（SLZB-06 / XZG / UZG / ZigStar 等）；封堵 Z2M 外部转换器校验绕过载荷并加固运行态解析
+- **第 9–11 轮深度审计与瘦身后 5 波回归闭环 (`db.py` / `server.py` / `orchestrator.py` / `gate.py` / `verifier.py` / `ecosystem_bridge.py` / `connector.py`)**：
+  - 完成 DB 显式删除 tombstone 防复活、多跳草稿家族原子互斥、对话授权与本地快轨物理身份锁、规则校验器数学展开与 DoS 预算、实时条件求值与回执丢失原子对账、API RBAC / L3 owner 守卫与云端隧道身份状态重试加固
+
 ## 0.4.0 (2026-12-23)
 - **品牌升级为「智核AI中枢」**：
   - 统一 Add-on 名称、侧边栏标题、默认网关名与 Web 工作台品牌标识为 **智核AI中枢**，保持 `slug: qing_ai_hub` 与全部存量配置/数据库平滑升级兼容
