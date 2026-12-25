@@ -1,5 +1,16 @@
 # 更新日志
 
+## 0.4.2 (2026-12-25)
+- **彻底修复 XZG / SLZB-06 / UZG / ZigStar 等局域网 Zigbee 网关自动搜索不到的问题 (`zigbee.py` / `app.js` / `index.html`)**：
+  - **修复 mDNS 多播与 ESP32 固件兼容缺陷**：新增 `224.0.0.251:5353` 多播监听与临时单播端口双套接字并行接收（解决 XZG/ESP32 `ESPmDNS` 忽略 QU 单播位直接回多播收不到包的问题）；按宿主机物理局域网网卡逐个设置 `IP_MULTICAST_IF` 避开 `docker0`/`hassio`/`tun0`；改为单问题分包查询 + 重试，新增 `_http._tcp.local` 关键词过滤发现，并修复仅回 `PTR` 未带 `SRV`/`A` 时未记录发包源 IP 导致网关被静默丢弃的问题（同时自动补发 `SRV+TXT` 查端口）
+  - **新增本机 `/24` 网段 `6638` 端口并发零写兜底探测 + HTTP 网页指纹识别**：点击「🔍 扫描局域网网关」或打开「智能配置网关」切换网络页签时自动触发并发探测（不向 `6638` 写任何串口字节，兼容路由器屏蔽 mDNS 多播或 XZG 关闭 mDNS 场景），自动识别 XZG / SLZB-06M / UZG / ZigStar 型号与推荐芯片驱动（`zstack` / `ember`）
+  - **已绑定网关明确提示**：返回 `bound_discovered_gateways` 区分“未发现网关”与“已发现但已绑定当前 Z2M/ZHA 配置”，消除用户误判
+- **新增 Matter 服务插件与 HA Matter 集成一键启用 (`onboarding_tools.py` / `base.py` / `app.js` / `index.html`)**：
+  - 新增 `get_matter_status` 与 `setup_matter_integration` 工具：自动检测并在 HAOS 下安装启动官方 `core_matter_server`（若官方商店受阻自动生成本地 `local_qing_matter_server` 切换南京大学 NJU → 1ms → GHCR 国内高速镜像源兜底），自动驱动 HA `matter` 配置流完成绑定
+  - 快速配网「Matter 配对」卡片新增实时就绪状态栏与「⚡ 一键启用 Matter 服务」按钮；未启用时点击配对或点击 Matter 品牌卡片自动弹窗引导一键启用并无缝接续配对
+- **多架构构建与发布流水线极速提速 (`Dockerfile` / `build_cython.py` / `build_release.ps1`)**：
+  - 升级为 `FROM --platform=$BUILDPLATFORM` 原生多核多线程交叉编译 Cython `.so` 与 `libqing_netshim.so`（零 QEMU），引入 `ccache` + Cargo + pip + apt BuildKit 缓存挂载并将 `ARG BUILD_VERSION` 下移至 `runtime` 末尾，彻底消除版本号更新打穿依赖缓存的问题
+
 ## 0.4.1 (2026-12-25)
 - **反过度防御、全栈瘦身与客户优先体验优化 (`orchestrator.py` / `gate.py` / `verifier.py` / `config.py` / `connector.py` / `scene_tools.py` / `automation_tools.py` 等)**：
   - 净精简超 1.3 万行冗余防御代码，消除 YAML 自动化与外部场景误拦截、规则校验假阳性及 OpenClash Fake-IP / 局域网自建反代云端地址误判，同时完整保留 L3 物理安防门禁、车辆只读隔离与高危脚本分类红线；支持 `ALLOW_LAN_DEV` 局域网调试监听与 Supervisor `cloud.enabled=true` 优先恢复
