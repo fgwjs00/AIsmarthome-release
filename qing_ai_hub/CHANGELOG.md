@@ -1,5 +1,16 @@
 # 更新日志
 
+## 0.4.6 (2026-12-26)
+- **场景与自动化管理中心可视化升级 (`app.js` / `index.html` / `styles.css` / `scene_tools.py`)**：
+  - 全新 `.scene-visual-card` 场景卡片支持点击选中高亮、展开内嵌设备参数抽屉（展示设备数、各设备灯光/状态瓦片、最近触发时间与小爱播报提示）以及房间内激活态反馈（`✓ 已激活`）与防连点保护
+  - 顶部搜索与巡检/跨生态按钮收敛至独立工具栏（`.scenes-toolbar`），房间胶囊新增「全屋通用」并强化高亮态，修复 `.grid-2` 在窄列下的卡片溢出，自动化卡片同步支持点击选中高亮
+  - `get_scene` 统一返回解析后的 `entities`、`entity_names`、`device_count` 与 `xiaoai_tts_texts`，清理对外提示中的底层 Matter 并发术语为更自然的「稳态顺序执行模式」
+- **Z2M 本地安装 MQTT 认证自愈与服务依赖修复 (`zigbee.py`)**：
+  - 本地加速 Z2M 加载项接入本机 Mosquitto 时默认声明 `mqtt:need`（与官方 `hassio-zigbee2mqtt` 一致），新增 `Not authorized` / `MQTT failed to connect` 启动诊断与 `_ensure_z2m_mqtt_credentials` 自动补写 Mosquitto 专用账号 `qing_z2m`，彻底消除首次启动报 MQTT 认证拒绝问题
+- **欧瑞博同步空载回路过滤与局域网发现净化 (`orvibo_tools.py` / `orvibo_xiaoai_geek.js` / `onboarding_tools.py`)**：
+  - 欧瑞博空载回路候选自动过滤调光/色温/彩光灯具及明确照明灯具名称，优先排序空载/继电器/`switch.*` 回路并在后端拦截误绑调光灯具；弹窗标注 `🔌继电器` 并优化引导提示
+  - 局域网设备发现默认过滤 `hassio`/`supervisor`/`mqtt`/`matter`/`sun`/`bluetooth` 等 HAOS 内部服务与基础组件，不再将其误列为「待绑定家庭硬件设备」
+
 ## 0.4.5 (2026-12-25)
 - **系统提示词大幅瘦身（原则驱动 + 代码护栏兜底）(`orchestrator.py`)**：
   - 将 `SYSTEM_PROMPT_TEMPLATE` 从约 2000 字 / 12 条高压否定禁令精简至约 630 字的 5 条极简正向工作原则，彻底移除具体房间/场景微观枚举、反面复读词串及底层代码参数名，释放大模型原生生活常识（如茶室会客/品茶、卧室睡眠/起夜自然按空间匹配），并消除冗余“是否确认”反问与代码字段外泄
