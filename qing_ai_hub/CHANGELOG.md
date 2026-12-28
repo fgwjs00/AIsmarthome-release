@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.4.10 (2026-12-29)
+- **多协议灯组与设备分组可视化管理工作台 (`device_tools.py` / `base.py` / `device_groups_modal.js` / `app.js` / `index.html` / `styles.css` / `huawei_bridge.py`)**：
+  - 设备与房间页新增「💡 灯组管理」独立懒加载工作台，支持灯组/开关组/窗帘组/风扇组的统一查询、新建、编辑与解散，实时预测协议同步方案（Z2M 硬件组播、Matter 9.4+ 5 盏/批快速并发与单网桥上限提醒、米家 BLE Mesh 物理灯组、跨品牌混编协议分轨与慢通道补偿、色温安全交集与纯通断灯降级保护）
+  - 新增 `list_device_groups`、`test_device_group_sync`（现场同步试灯肉眼验收）与 `replace_group_with_mijia_physical`（米家软件灯组无损升级为米家物理灯组）三大工具；华为鸿蒙智家反向网桥自动排除 `disabled_by` / `hidden_by` 实体
+- **局域网主机零依赖自动发现应答服务与找机工具/安卓客户端 (`lan_discovery.py` / `main.py` / `tools/qing_lan_finder.py` / `clients/qing_lan_finder_android/`)**：
+  - 新增 `LanDiscoveryResponder`：零外部依赖支持 UDP 5359 广播发现与 RFC 6762/6763 mDNS (`_qing-ai-hub._tcp.local.`) 应答及热切换公告；仅回应 RFC1918/ULA 私网与回环请求、内置单 IP 频控并输出严格脱敏主机名片（零口令/哈希/Token/设备隐私）
+  - 配套提供命令行找机工具 `tools/qing_lan_finder.py`、原生 Android「智核调试」客户端工程（v2.1.0，Jetpack Compose 5 Tab 现场调试 + 离线扫码 + 云端远程双通道）与 GitHub Actions APK 自动构建工作流
+
 ## 0.4.9 (2026-12-28)
 - **局域网 8099 带口令独立网页调试入口 (`config.py` / `main.py` / `server.py` / `app.js` / `index.html` / `diagnostics.py` / `ids.py`)**：
   - 支持在设置页按需热开关启用局域网 8099 独立全屏调试页（默认关闭，仅开放 HA 侧边栏与云端隧道）；开启并设置 6～64 位口令后即时生成手机扫码直达二维码与本机局域网地址列表，便于无外网/施工交付现场用手机独立调试或“添加到主屏幕”
