@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.4.9 (2026-12-28)
+- **局域网 8099 带口令独立网页调试入口 (`config.py` / `main.py` / `server.py` / `app.js` / `index.html` / `diagnostics.py` / `ids.py`)**：
+  - 支持在设置页按需热开关启用局域网 8099 独立全屏调试页（默认关闭，仅开放 HA 侧边栏与云端隧道）；开启并设置 6～64 位口令后即时生成手机扫码直达二维码与本机局域网地址列表，便于无外网/施工交付现场用手机独立调试或“添加到主屏幕”
+  - 内置金融级安全边界：仅允许 RFC1918 私网 IP 访问（严格拒绝公网直连）、口令加盐哈希存储、防暴力破解（连续输错 5 次锁定 5 分钟）、可选 4h/24h/72h/168h 会话有效期、修改/关闭即刻吊销全部局域网会话，且将 `passcode_hash`/`passcode_salt`/`qing_lan_sid`/`qr_svg` 纳入全链路日志与诊断脱敏
+- **历史欧瑞博点动复位自动化启动平滑升级与 Matter 9.4+ 无损迁移稳健性增强 (`gate.py`)**：
+  - 新增 `upgrade_existing_orvibo_momentary_automations()`：启动时自动将历史固定延时（如 1000ms）的欧瑞博脚本场景点动复位自动化无损升级为 `250ms + wait_template(is_state(script, 'off'), 15s) + 250ms`，避免大场景未结束前提前复位抢跑并缩短小场景等待，支持一键回滚
+  - Matter 9.4+ 历史串行场景无损升级透传 `allow_bridge_only=True` 不漏升含「仅限联动」标记的场景成员，并在连续脚本/自动化写盘间加入 350ms 缓冲避免 HA Core `script.reload` 并发触发瞬态 `unique ID` 噪声日志
+
 ## 0.4.8 (2026-12-28)
 - **Matter Server 9.4+ 快速分批并发场景与分组编排引擎 (`config.py` / `main.py` / `gate.py` / `device_tools.py` / `panel_macros.py` / `onboarding_tools.py`)**：
   - 启动与状态巡检自动识别运行中的 `Matter Server` 版本（`>= 9.4.0` 自动启用快速分批并发，`< 9.4.0` 或未知版本保持保守 80ms 逐灯串行防 `code 204`）
