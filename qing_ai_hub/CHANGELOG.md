@@ -1,5 +1,20 @@
 # 更新日志
 
+## 0.4.7 (2026-12-28)
+- **Z2M & Mosquitto 国内镜像兜底与精准日志诊断 (`zigbee.py`)**：
+  - 修复官方 `core_mosquitto` 拉取受阻时自动回退本地 `local_qing_mosquitto` 的主机名改写（统一指向 `local-qing-mosquitto`）、默认 `mqtt:want` 声明、Mosquitto 6.5.2/7.1.3 配置字段兼容与 `config.addons_dir` 适配
+  - 优化 Z2M MQTT 认证异常判定：Supervisor 实时容器日志优先于本地旧日志，`ECONNREFUSED` 不再误报认证失败；mDNS 网关发现拒绝解析外部域名
+- **Matter / 场景 / 欧瑞博 / 房间管理安全边界加固 (`onboarding_tools.py` / `scene_tools.py` / `orvibo_tools.py` / `device_tools.py` / `base.py`)**：
+  - Matter WS URL 严格拦截 SSRF、禁止大模型直接触发 `setup_matter_integration`（仅限本地 UI 操作），并支持自定义 `custom_ws_url` 切换
+  - `get_scene` 禁止越权读取任意非场景脚本、完整解析 `text.set_value` 与 JSON 数组小爱播报并归一化原生场景简写；欧瑞博全路径保护真实照明灯具（拦截色温灯、大小写防绕过、未绑定 `light` 优先于已占用 `switch`、脚本自动复位修复）
+  - `assign_area` 支持房间名大小写复用、「未分配房间」清房、空 `area_id` 保护与全部失败自动回滚孤儿空房
+- **HomeKit / OAuth / 二维码 / HA 非 8123 端口与云端隧道修复 (`ecosystem_bridge.py` / `client.py` / `config.py` / `connector.py` / `main.py` / `qrcode_svg.py` / `tv_popup.py`)**：
+  - 修复 HomeKit 配对码与 OAuth 配置流请求 Supervisor 认证 401 问题，QR 码 SVG 编码升级支持至 v12，规范化电视摄像头 URL 校验
+  - 启动时自动读取 Supervisor `/core/info` 识别非默认端口（如 80 端口）HA Core 监听地址并同步至云端远程隧道转发
+- **上下文召回、提示词红线、前端懒加载与构建稳健性优化 (`context/engine.py` / `orchestrator.py` / `app.js` / `location_modal.js` / `eco_bridge.js` / `orvibo_xiaoai_geek.js` / `styles.css` / `Dockerfile` / `build_cython.py`)**：
+  - 修复新建场景含「打开」及查询传感器/门锁时的上下文设备召回挤出问题，补强精简系统提示词的草稿确认边界与自动化轨迹诊断原则
+  - 拆分定位校准弹窗为独立懒加载模块 `location_modal.js`，修复 Markdown、场景卡片、弹窗正文与滚动锁定等前端细节；`Dockerfile` 全量缓存挂载补充 `sharing=locked`、`build_cython.py` 显式校验 `CYTHON_STRIP`
+
 ## 0.4.6 (2026-12-26)
 - **场景与自动化管理中心可视化升级 (`app.js` / `index.html` / `styles.css` / `scene_tools.py`)**：
   - 全新 `.scene-visual-card` 场景卡片支持点击选中高亮、展开内嵌设备参数抽屉（展示设备数、各设备灯光/状态瓦片、最近触发时间与小爱播报提示）以及房间内激活态反馈（`✓ 已激活`）与防连点保护
