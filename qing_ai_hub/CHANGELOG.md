@@ -1,5 +1,12 @@
 # 更新日志
 
+## 0.4.8 (2026-12-28)
+- **Matter Server 9.4+ 快速分批并发场景与分组编排引擎 (`config.py` / `main.py` / `gate.py` / `device_tools.py` / `panel_macros.py` / `onboarding_tools.py`)**：
+  - 启动与状态巡检自动识别运行中的 `Matter Server` 版本（`>= 9.4.0` 自动启用快速分批并发，`< 9.4.0` 或未知版本保持保守 80ms 逐灯串行防 `code 204`）
+  - 基于 31 盏欧瑞博 Matter 网桥灯实机梯度压测上限，采用 **5 盏/批 + 120ms 批间缓冲**：单房间 ≤5 盏场景一步到位（~0.15s，0 延迟），31 盏整屋全开/全关从 ~6s 提速至 ~1.4s，彻底规避全量并发打断网桥会话与 ≥8 盏触发底层 Zigbee 队列状态回弹
+  - 相同动作与参数自动合并为单包多目标调用，异构设备按 `parallel:` 并行编排，同步覆盖场景脚本、场景激活、自动化批量展开、Matter 软件灯组控制与开关面板宏（智能总开关/窗帘循环/回路场景开关/多场景循环/条件分支）
+  - 新增启动无损升级 `upgrade_existing_serial_scenes_for_matter_94()`：在 Matter >= 9.4.0 环境下自动将历史纯 80ms 逐灯串行场景脚本（`script.ai_scene_*`）无损升级为快速分批并发格式，经实体 100% 等价校验并写入变更历史支持一键回滚（含人工禁用步、前置条件、分支或自定义长延时的脚本严格跳过不动）
+
 ## 0.4.7 (2026-12-28)
 - **Z2M & Mosquitto 国内镜像兜底与精准日志诊断 (`zigbee.py`)**：
   - 修复官方 `core_mosquitto` 拉取受阻时自动回退本地 `local_qing_mosquitto` 的主机名改写（统一指向 `local-qing-mosquitto`）、默认 `mqtt:want` 声明、Mosquitto 6.5.2/7.1.3 配置字段兼容与 `config.addons_dir` 适配
