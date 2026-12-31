@@ -1,5 +1,14 @@
 # 更新日志
 
+## 0.4.11 (2026-12-31)
+- **多 Zigbee 网关并行架构与独立 Z2M 实例全链路管理 (`zigbee.py` / `z2m_converter.py` / `onboarding_tools.py` / `zigbee_modal.js` / `cloud_z2m.js` / `app.js` / `index.html` / `styles.css`)**：
+  - 支持在同一台轻主机上并行部署并独立管理多个 Zigbee2MQTT / ZHA 网关（自动隔离本地加载项、配置目录 `/config/zigbee2mqtt_N`、MQTT `base_topic` 与互不干扰 Zigbee 信道），支持网关自定义命名（按楼层/区域区分）、单独启停重启、定向 120s 子设备入网与按网关维度的未适配转换器修复
+  - 配网中心新增「已接入 Zigbee 网关」可视化卡片与子设备详情弹窗（支持按在线/离线/未适配筛选、LQI 信号查看、跳转设备管理及网关管理页直达），并将多网关详情/配置向导弹窗抽离为按需加载模块 `zigbee_modal.js` 保持前端首屏轻量化
+- **Matter 已绑定节点状态概览卡片 (`onboarding_tools.py` / `commissioning_ui.js` / `app.js` / `index.html` / `styles.css`)**：
+  - `get_matter_status` 新增统计已绑定 Matter 网桥、下属子设备与直连单品及在线/离线状态，并在「Matter 配对」卡片内直观渲染节点芯片条（支持一键跳转设备管理筛选）
+- **原生 Android「智核智家」客户端升级至 v2.2.2 (`clients/qing_lan_finder_android/`)**：
+  - 面向家庭业主全面打磨 5 大核心页面体验（家庭 Wi-Fi 直连 + 云端账号双模无缝切换），新增竖屏扫码界面 `PortraitCaptureActivity` 与持久签名配置支持（密钥目录/证书严格纳入 `.gitignore` 防误提交）
+
 ## 0.4.10 (2026-12-29)
 - **多协议灯组与设备分组可视化管理工作台 (`device_tools.py` / `base.py` / `device_groups_modal.js` / `app.js` / `index.html` / `styles.css` / `huawei_bridge.py`)**：
   - 设备与房间页新增「💡 灯组管理」独立懒加载工作台，支持灯组/开关组/窗帘组/风扇组的统一查询、新建、编辑与解散，实时预测协议同步方案（Z2M 硬件组播、Matter 9.4+ 5 盏/批快速并发与单网桥上限提醒、米家 BLE Mesh 物理灯组、跨品牌混编协议分轨与慢通道补偿、色温安全交集与纯通断灯降级保护）
